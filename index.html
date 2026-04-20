@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal MAX++</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#020617;color:#fff}
+canvas{position:absolute;top:0;left:0;pointer-events:none;z-index:0}
+.container{width:430px;position:relative;z-index:2}
+.card{background:rgba(255,255,255,0.08);backdrop-filter:blur(20px);border-radius:20px;padding:20px}
+h2{
+  text-align:center;
+  margin-bottom:10px;
+  font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+  font-weight:600;
+  letter-spacing:1px;
+}
+input,select,textarea{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #555;background:#111;color:#fff}
+button{width:100%;padding:10px;margin-top:8px;border:none;border-radius:8px;background:#22d3ee;color:#000;cursor:pointer}
+.steps{display:flex;margin-bottom:10px}
+.step{flex:1;height:5px;background:#333;margin:2px}
+.step.active{background:#22d3ee}
+.page{display:none}.active{display:block}
+.result{background:#111;padding:10px;border-radius:10px;font-size:14px}
+label{font-size:12px;color:#aaa}
+.flex{display:flex;gap:10px}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="container">
+<div class="steps"><div class="step active" id="s1"></div><div class="step" id="s2"></div><div class="step" id="s3"></div></div>
+
+<!-- PAGE 1 -->
+<div id="p1" class="card page active">
+<h2>Personal</h2>
+<input id="fname" placeholder="First Name">
+<input id="lname" placeholder="Last Name">
+<input id="age" type="number" placeholder="Age">
+<input id="email" type="email" placeholder="Email">
+<input id="phone" placeholder="Phone">
+<label>Gender</label>
+<div class="flex">
+<label><input type="radio" name="gender" value="Male"> Male</label>
+<label><input type="radio" name="gender" value="Female"> Female</label>
+</div>
+<textarea id="address" placeholder="Address"></textarea>
+<button onclick="go(2)">Next</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="p2" class="card page">
+<h2>Academic</h2>
+<select id="dept"><option value="">Department</option><option>IT</option><option>CS</option><option>Mechanical</option><option>Civil</option></select>
+<input id="roll" placeholder="Enrollment">
+<select id="year"><option value="">Year</option><option>1st</option><option>2nd</option><option>3rd</option></select>
+<input id="college" placeholder="College">
+
+<label>Skills</label>
+<select id="skills" multiple>
+<option>HTML</option><option>CSS</option><option>JavaScript</option><option>Python</option>
+</select>
+
+<label>Hobbies</label>
+<div class="flex">
+<label><input type="checkbox" value="Sports">Sports</label>
+<label><input type="checkbox" value="Music">Music</label>
+<label><input type="checkbox" value="Coding">Coding</label>
+</div>
+
+<button onclick="go(1)">Back</button>
+<button onclick="go(3)">Next</button>
+</div>
+
+<!-- PAGE 3 -->
+<div id="p3" class="card page">
+<h2>Security</h2>
+<input id="pass" type="password" placeholder="Password">
+<input id="cpass" type="password" placeholder="Confirm Password">
+<label><input type="checkbox" id="notify"> Enable Notifications</label>
+<button onclick="go(2)">Back</button>
+<button onclick="submitForm()">Submit</button>
+</div>
+
+<!-- PAGE 4 -->
+<div id="p4" class="card page">
+<h2>🚀 Profile</h2>
+
+<div class="profile-header">
+  <div class="avatar-large" id="avatar"></div>
+  <div class="badge">Student Profile</div>
+</div>
+
+<div id="out" class="result fancy"></div>
+
+<div class="actions">
+  <button onclick="downloadData()">⬇ Download</button>
+  <button onclick="go(1)">🔁 New Entry</button>
+</div>
+</div>
+</div>
+
+<style>
+/* Enhanced profile UI */
+.profile-header{
+  text-align:center;
+  margin-bottom:15px;
+}
+
+.avatar-large{
+  width:100px;
+  height:100px;
+  border-radius:50%;
+  margin:0 auto 10px;
+  background:linear-gradient(135deg,#22d3ee,#a78bfa);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:34px;
+  font-weight:bold;
+  box-shadow:0 0 30px #22d3ee;
+  animation:pop .6s ease;
+}
+
+.badge{
+  display:inline-block;
+  padding:5px 12px;
+  border-radius:20px;
+  background:linear-gradient(90deg,#22d3ee,#a78bfa);
+  color:#000;
+  font-size:12px;
+  font-weight:600;
+}
+
+.result.fancy{
+  background:rgba(0,0,0,0.7);
+  padding:15px;
+  border-radius:15px;
+  border:1px solid #22d3ee;
+  line-height:1.8;
+  margin-top:10px;
+}
+
+.result.fancy b{
+  color:#22d3ee;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:15px;
+}
+
+.actions button{
+  flex:1;
+}
+</style>
+
+<script>
+function updateSteps(step){document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));for(let i=1;i<=step;i++)document.getElementById('s'+i).classList.add('active')}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('p'+p).classList.add('active');updateSteps(p)}
+
+function submitForm(){
+if(pass.value!==cpass.value){alert('Password mismatch');return}
+
+let gender=document.querySelector('input[name="gender"]:checked')?.value||''
+let hobbies=[...document.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value).join(', ')
+let skills=[...skillsEl.options].filter(o=>o.selected).map(o=>o.value).join(', ')
+
+let data={
+name:fname.value+" "+lname.value,
+email:email.value,
+phone:phone.value,
+gender, address:address.value,
+dept:dept.value,year:year.value,college:college.value,
+skills,hobbies,notify:notify.checked
+}
+
+localStorage.setItem('student',JSON.stringify(data))
+
+out.innerHTML=`
+<b>Name:</b> ${data.name}<br>
+<b>Email:</b> ${data.email}<br>
+<b>Phone:</b> ${data.phone}<br>
+<b>Gender:</b> ${data.gender}<br>
+<b>Address:</b> ${data.address}<br>
+<b>Dept:</b> ${data.dept}<br>
+<b>Year:</b> ${data.year}<br>
+<b>College:</b> ${data.college}<br>
+<b>Skills:</b> ${data.skills}<br>
+<b>Hobbies:</b> ${data.hobbies}<br>
+<b>Notifications:</b> ${data.notify}`
+
+go(4)
+}
+
+function downloadData(){let data=localStorage.getItem('student');let blob=new Blob([data],{type:'text/plain'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='student.txt';a.click()}
+
+const canvas=document.getElementById('stars');const ctx=canvas.getContext('2d');
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+window.addEventListener('resize',resize);resize();
+let stars=Array.from({length:60},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height}))
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);stars.forEach(s=>{ctx.fillRect(s.x,s.y,2,2);s.y+=0.4;if(s.y>canvas.height)s.y=0});requestAnimationFrame(draw)}
+draw();
+
+const skillsEl=document.getElementById('skills')
+</script>
+</body>
+</html>
